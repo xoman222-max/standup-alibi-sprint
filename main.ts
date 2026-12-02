@@ -9,7 +9,7 @@
 //
 // The program's only job: put that sentence, and nothing else, into
 // <output>/entry.txt.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
@@ -22,4 +22,15 @@ if (length < 1 || length > 180) {
 
 const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, "entry.txt"), LINE, "utf8");
+const outPath = join(dir, "entry.txt");
+writeFileSync(outPath, LINE, "utf8");
+
+// Read-back verification: what landed on disk must be exactly LINE —
+// no extra bytes, no trailing newline, no encoding surprise.
+const written = readFileSync(outPath, "utf8");
+if (written !== LINE) {
+  throw new Error(
+    `entry.txt mismatch: wrote ${[...LINE].length} chars, read back ${[...written].length} chars`,
+  );
+}
+
